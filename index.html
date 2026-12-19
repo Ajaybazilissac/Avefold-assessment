@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Personal Profile</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --background: #eef3f1;
+        --surface: #ffffff;
+        --text: #172e2c;
+        --muted: #526966;
+        --border: #dce7e3;
+        --accent: #176b5b;
+        --chip: #e8f3ee;
+        --shadow: 0 24px 65px rgba(30, 65, 56, 0.12);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --background: #101d1b;
+        --surface: #192a27;
+        --text: #e6f3ed;
+        --muted: #afc5bd;
+        --border: #304640;
+        --accent: #8edbc0;
+        --chip: #253e35;
+        --shadow: 0 24px 65px rgba(0, 0, 0, 0.25);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        position: relative;
+        isolation: isolate;
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 28px 16px;
+        background: var(--background);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      .profile {
+        position: relative;
+        isolation: isolate;
+        z-index: 1;
+        width: min(100%, 460px);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .cover {
+        height: 146px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #123f39, #277965 70%, #87b99a);
+      }
+      .neuron-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .banner-title,
+      .theme-toggle,
+      .content {
+        z-index: 2;
+      }
+      .cover-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .theme-toggle {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 50%;
+        background: rgba(16, 49, 43, 0.65);
+        color: #fff;
+        cursor: pointer;
+      }
+      .banner-title {
+        position: absolute;
+        top: 25px;
+        left: 32px;
+        right: 72px;
+        margin: 0;
+        color: #fff;
+        font-size: clamp(17px, 4.5vw, 23px);
+        font-weight: 650;
+        line-height: 1.3;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+      .theme-toggle:hover {
+        background: #17483e;
+      }
+      .theme-toggle:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      .theme-toggle svg {
+        width: 21px;
+        height: 21px;
+      }
+      .sun,
+      [data-theme="dark"] .moon {
+        display: none;
+      }
+      [data-theme="dark"] .sun {
+        display: block;
+      }
+      .content {
+        position: relative;
+        padding: 0 32px 34px;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 84px;
+        height: 84px;
+        margin-top: -42px;
+        position: relative;
+        border: 5px solid var(--surface);
+        border-radius: 50%;
+        background: #d1e8d7;
+        color: #205443;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.06em;
+      }
+      h1 {
+        margin: 17px 0 4px;
+        font-size: clamp(30px, 7vw, 38px);
+        line-height: 1.15;
+        letter-spacing: -0.045em;
+      }
+      .role {
+        margin: 0;
+        color: var(--muted);
+        font-size: 17px;
+      }
+      .skills {
+        margin-top: 26px;
+        padding-top: 23px;
+        border-top: 1px solid var(--border);
+      }
+      h2 {
+        margin: 0 0 13px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .skill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .skill-list li {
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: var(--chip);
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .img {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+      }
+      .banner-title {
+        margin-left: 100px;
+        margin-top: 50px;
+        font-size: medium;
+        text-shadow: 2px 4px 6px rgba(0, 0, 0, 0.35);
+      }
+      @media (max-width: 380px) {
+        .banner-title {
+          left: 22px;
+          top: 20px;
+        }
+        .content {
+          padding-right: 22px;
+          padding-left: 22px;
+        }
+        .cover {
+          height: 125px;
+        }
+      }
+    </style>
+    <script>
+      // Apply the saved preference before the page is painted.
+      try {
+        const saved = localStorage.getItem("profile-theme");
+        document.documentElement.dataset.theme =
+          saved === "light" || saved === "dark"
+            ? saved
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch (_) {
+        document.documentElement.dataset.theme = matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches
+          ? "dark"
+          : "light";
+      }
+    </script>
+  </head>
+  <body>
+    <canvas class="neuron-canvas" aria-hidden="true"></canvas>
+    <main class="profile" aria-labelledby="profile-name">
+      <div class="cover">
+        <svg
+          class="cover-art"
+          viewBox="0 0 460 146"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          fill="none"
+          stroke="#d0efda"
+          stroke-opacity=".3"
+          stroke-width="1.2"
+        >
+          <path d="M-30 128 C75 20 125 170 232 69 S388 19 490 -42" />
+          <path d="M-30 140 C75 32 125 182 232 81 S388 31 490 -30" />
+          <path d="M-30 152 C75 44 125 194 232 93 S388 43 490 -18" />
+          <path d="M-30 164 C75 56 125 206 232 105 S388 55 490 -6" />
+          <path d="M-30 176 C75 68 125 218 232 117 S388 67 490 6" />
+          <path d="M-30 188 C75 80 125 230 232 129 S388 79 490 18" />
+          <path d="M-30 200 C75 92 125 242 232 141 S388 91 490 30" />
+        </svg>
+        <p class="banner-title">AI/Ml | Full stack engineer</p>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch to dark mode"
+          title="Switch theme"
+        >
+          <svg
+            class="moon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7Z"
+            />
+          </svg>
+          <svg
+            class="sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="content">
+        <!-- Replace these placeholders with your own details. -->
+        <div class="avatar" aria-hidden="true">
+          <img class="img" src="./img.jpg" alt="Profile picture" />
+        </div>
+        <h1 id="profile-name">Ajay Bazil Issac</h1>
+        <p class="role">Full stack | AI/ML Engineer</p>
+        <section class="skills" aria-labelledby="skills-heading">
+          <h2 id="skills-heading">Technical skills</h2>
+          <ul class="skill-list">
+            <li>Python</li>
+            <li>JavaScript</li>
+            <li>Agentic AI</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+    <script>
+      const toggle = document.querySelector(".theme-toggle");
+      function updateThemeLabel() {
+        const next =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        toggle.setAttribute("aria-label", `Switch to ${next} mode`);
+        toggle.title = `Switch to ${next} mode`;
+      }
+      toggle.addEventListener("click", () => {
+        const theme =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem("profile-theme", theme);
+        } catch (_) {
+          /* Storage may be unavailable for local files. */
+        }
+        updateThemeLabel();
+      });
+      updateThemeLabel();
+      // A pointer-reactive network on the page background.
+      const canvas = document.querySelector(".neuron-canvas");
+      const ctx = canvas.getContext("2d");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      let width = 0,
+        height = 0,
+        nodes = [],
+        frame = 0,
+        lastTime = 0;
+      let pointer = null;
+
+      function resizeNetwork() {
+        if (!ctx) return;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const ratio = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        nodes = Array.from(
+          {
+            length: Math.min(
+              110,
+              Math.max(24, Math.round((width * height) / 12000)),
+            ),
+          },
+          () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+          }),
+        );
+        drawNetwork(0);
+      }
+
+      function drawNetwork(step) {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+        const dark = document.documentElement.dataset.theme === "dark";
+        for (const node of nodes) {
+          if (step) {
+            node.x += node.vx * step;
+            node.y += node.vy * step;
+            if (pointer) {
+              const dx = pointer.x - node.x,
+                dy = pointer.y - node.y;
+              const distance = Math.hypot(dx, dy);
+              if (distance > 1 && distance < 110) {
+                node.x += (dx / distance) * (1 - distance / 110) * 1.8 * step;
+                node.y += (dy / distance) * (1 - distance / 110) * 1.8 * step;
+              }
+            }
+            if (node.x < 0 || node.x > width) node.vx *= -1;
+            if (node.y < 0 || node.y > height) node.vy *= -1;
+            node.x = Math.max(0, Math.min(width, node.x));
+            node.y = Math.max(0, Math.min(height, node.y));
+          }
+        }
+        ctx.lineWidth = 1;
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          const color = dark ? "142,219,192" : "23,107,91";
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j],
+              distance = Math.hypot(a.x - b.x, a.y - b.y);
+            if (distance < 85) {
+              ctx.strokeStyle = `rgba(${color},${(1 - distance / 85) * 0.32})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+          ctx.fillStyle = `rgba(${color},0.55)`;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          if (pointer) {
+            const distance = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+            if (distance < 105) {
+              ctx.strokeStyle = `rgba(${color},${(1 - distance / 105) * 0.7})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animateNetwork(time) {
+        const step = lastTime ? Math.min((time - lastTime) / 16.67, 2) : 0;
+        lastTime = time;
+        drawNetwork(step);
+        frame = requestAnimationFrame(animateNetwork);
+      }
+      function updateMotion() {
+        cancelAnimationFrame(frame);
+        lastTime = 0;
+        if (!motion.matches && ctx)
+          frame = requestAnimationFrame(animateNetwork);
+        else drawNetwork(0);
+      }
+      window.addEventListener("pointermove", (event) => {
+        pointer = { x: event.clientX, y: event.clientY };
+        if (motion.matches) drawNetwork(0);
+      });
+      window.addEventListener("pointerout", (event) => {
+        if (event.relatedTarget) return;
+        pointer = null;
+        if (motion.matches) drawNetwork(0);
+      });
+      toggle.addEventListener("click", () => {
+        if (motion.matches) drawNetwork(0);
+      });
+      window.addEventListener("resize", resizeNetwork);
+      motion.addEventListener("change", updateMotion);
+      resizeNetwork();
+      updateMotion();
+    </script>
+  </body>
+</html>
